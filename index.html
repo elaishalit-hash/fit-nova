@@ -200,6 +200,7 @@
       <button class="nav-pill nav-btn px-4 py-1.5 rounded-full text-sm font-medium" data-view="workouts">Workouts</button>
       <button class="nav-pill nav-btn px-4 py-1.5 rounded-full text-sm font-medium" data-view="progress">Progress</button>
       <button class="nav-pill nav-btn px-4 py-1.5 rounded-full text-sm font-medium" data-view="meals">Meals</button>
+      <button class="nav-pill nav-btn px-4 py-1.5 rounded-full text-sm font-medium" data-view="videos">Videos</button>
     </nav>
 
     <button id="settingsBtn" class="icon-btn w-9 h-9 rounded-full flex items-center justify-center text-ink-300 hover:text-ink-50" aria-label="Settings">
@@ -299,6 +300,26 @@
     <div class="mt-6 space-y-6" id="mealsByDay"></div>
   </section>
 
+  <!-- VIDEOS -->
+  <section id="videos-view" class="view hidden">
+    <div class="flex items-center justify-between mb-6 animate-slideUp">
+      <div>
+        <h1 class="font-display text-3xl font-bold tracking-tight">Videos</h1>
+        <p class="text-ink-400 text-sm mt-1">Post your training clips, on your terms.</p>
+      </div>
+      <button class="btn btn-primary font-semibold text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5" data-open-modal="videoModal">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="hidden sm:inline">New Post</span>
+      </button>
+    </div>
+    <div class="flex items-center gap-1 bg-ink-900/70 border border-ink-800 rounded-full p-1 w-fit mb-5" id="videoFilters">
+      <button type="button" class="nav-pill video-filter px-3.5 py-1.5 rounded-full text-xs font-semibold" data-video-filter="all">All</button>
+      <button type="button" class="nav-pill video-filter px-3.5 py-1.5 rounded-full text-xs font-semibold" data-video-filter="posted">Posted</button>
+      <button type="button" class="nav-pill video-filter px-3.5 py-1.5 rounded-full text-xs font-semibold" data-video-filter="draft">Drafts</button>
+    </div>
+    <div id="videosList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
 </main>
 
 <!-- ============ MOBILE BOTTOM NAV ============ -->
@@ -318,6 +339,10 @@
   <button class="nav-btn-mobile nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-lg text-ink-400" data-view="meals">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 2v8a2 2 0 1 0 4 0V2"/><path d="M8 10v12"/><path d="M17 2v7a2 2 0 0 1-2 2"/><path d="M17 2v20"/></svg>
     <span class="text-[10px] font-medium">Meals</span>
+  </button>
+  <button class="nav-btn-mobile nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-lg text-ink-400" data-view="videos">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg>
+    <span class="text-[10px] font-medium">Videos</span>
   </button>
 </nav>
 
@@ -481,6 +506,55 @@
         <div class="flex gap-2 pt-2">
           <button type="button" class="btn btn-ghost flex-1 py-2.5 rounded-xl text-sm font-medium" data-close-modal>Cancel</button>
           <button type="submit" class="btn btn-primary flex-1 py-2.5 rounded-xl text-sm font-semibold">Save Meal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-videoModal">
+  <div class="modal-backdrop fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn" data-modal-backdrop="videoModal">
+    <div class="bg-ink-900 border border-ink-800 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-lg max-h-[90vh] overflow-y-auto shadow-float animate-scaleIn" data-modal-panel>
+      <div class="sticky top-0 bg-ink-900/95 backdrop-blur border-b border-ink-800 flex items-center justify-between px-5 py-4 z-10">
+        <h3 class="font-display font-semibold text-lg" id="videoModalTitle">New Video Post</h3>
+        <button class="icon-btn w-8 h-8 rounded-full flex items-center justify-center text-ink-300" data-close-modal>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="videoForm" class="p-5 space-y-4">
+        <div>
+          <label class="field-label">Video file</label>
+          <label id="videoDrop" class="flex flex-col items-center justify-center gap-2 border border-dashed border-ink-600 hover:border-volt-400/60 rounded-xl px-4 py-6 cursor-pointer text-center">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#B4FF3E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <span class="text-sm font-medium" id="videoDropLabel">Choose or drop a video</span>
+            <span class="text-xs text-ink-500">MP4, MOV, WebM · up to 500 MB</span>
+            <input type="file" name="file" accept="video/*" class="sr-only" />
+          </label>
+          <video id="videoPreview" class="hidden w-full mt-3 rounded-xl bg-black max-h-72" controls playsinline></video>
+        </div>
+        <div>
+          <label class="field-label">Title</label>
+          <input required name="title" maxlength="100" class="field" placeholder="New squat PR — 315 x 3" />
+        </div>
+        <div>
+          <label class="field-label">Caption</label>
+          <textarea name="caption" rows="3" maxlength="2200" class="field resize-none" placeholder="What happened in this clip?"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label">Category</label>
+            <select name="category" class="field">
+              <option>Workout</option><option>Form check</option><option>Personal record</option><option>Progress</option><option>Meal prep</option><option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Tags</label>
+            <input name="tags" class="field" placeholder="legs, squat" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" data-video-status="draft" class="btn btn-ghost flex-1 py-2.5 rounded-xl text-sm font-medium">Save draft</button>
+          <button type="submit" data-video-status="posted" class="btn btn-primary flex-1 py-2.5 rounded-xl text-sm font-semibold">Post video</button>
         </div>
       </form>
     </div>
@@ -805,9 +879,10 @@ function initAuth() {
   });
 
   document.getElementById('resetAccountBtn').addEventListener('click', () => {
-    if (confirm('This erases your local account and ALL workouts, progress, and meals on this device — there is no password recovery, since nothing is stored anywhere but this browser. Continue?')) {
+    if (confirm('This erases your local account and ALL workouts, progress, meals, and videos on this device — there is no password recovery, since nothing is stored anywhere but this browser. Continue?')) {
       DATA = defaultData();
       saveData();
+      VideoStore.clear().then(() => { VIDEOS = []; renderVideos(); }).catch(() => {});
       localStorage.removeItem(SESSION_KEY);
       document.getElementById('signUpForm').reset();
       setAuthPanel('signup');
@@ -869,6 +944,7 @@ function initModal(name, root) {
   if (name === 'mealModal') return initMealModal(root);
   if (name === 'settingsModal') return initSettingsModal(root);
   if (name === 'scanModal') return initScanModal(root);
+  if (name === 'videoModal') return initVideoModal(root);
 }
 
 /* ---- Workout modal ---- */
@@ -1028,9 +1104,10 @@ function initSettingsModal(root) {
   });
 
   root.querySelector('#clearDataBtn').addEventListener('click', () => {
-    if (confirm('This will permanently delete your local account, all workouts, progress entries, and meals on this device, and sign you out. Continue?')) {
+    if (confirm('This will permanently delete your local account, all workouts, progress entries, meals, and videos on this device, and sign you out. Continue?')) {
       DATA = defaultData();
       saveData();
+      VideoStore.clear().then(() => { VIDEOS = []; renderVideos(); }).catch(() => {});
       localStorage.removeItem(SESSION_KEY);
       closeModal();
       toast('All data cleared.', 'danger');
@@ -1614,6 +1691,7 @@ function statCard(icon, label, value, sub, tint) {
   </div>`;
 }
 const ICONS = {
+  video: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg>`,
   flame: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1.2 3-2.6 4.3-2.6 8.2A2.6 2.6 0 0 0 12 12.8a2.6 2.6 0 0 0 2.6-2.6c1 1.1 1.9 2.3 1.9 4.2A4.5 4.5 0 0 1 12 18.9a4.5 4.5 0 0 1-4.5-4.5c0-3.8 2-5.1 3.1-8.1.4.9.8 1.4 1.4 1.9-.2-2 0-3.6 0-6.2z"/></svg>`,
   scale: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="4"/><path d="M12 9.5v2.7l1.8 1.5"/></svg>`,
   dumbbell: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9v6M2 12h2M9 10v4M9 12h6M15 10v4M20 9v6M22 12h-2"/></svg>`,
@@ -1900,6 +1978,238 @@ document.body.addEventListener('click', (e) => {
   }
 });
 
+
+/* ============================================================
+   VIDEOS — manual video posting. Files live in IndexedDB on this
+   device (localStorage can't hold video). Nothing is uploaded
+   anywhere; "Share" hands the file to the OS share sheet so you
+   can post it to any app yourself.
+   ============================================================ */
+const VIDEO_MAX_BYTES = 500 * 1024 * 1024;
+const VideoStore = (() => {
+  let dbp = null;
+  function db() {
+    if (!dbp) dbp = new Promise((resolve, reject) => {
+      const req = indexedDB.open('fitnova_videos', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('videos', { keyPath: 'id' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbp;
+  }
+  async function tx(mode, fn) {
+    const d = await db();
+    return new Promise((resolve, reject) => {
+      const t = d.transaction('videos', mode);
+      const store = t.objectStore('videos');
+      const req = fn(store);
+      t.oncomplete = () => resolve(req && req.result);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error);
+    });
+  }
+  return {
+    all: () => tx('readonly', s => s.getAll()),
+    put: (v) => tx('readwrite', s => s.put(v)),
+    remove: (id) => tx('readwrite', s => s.delete(id)),
+    clear: () => tx('readwrite', s => s.clear())
+  };
+})();
+
+let VIDEOS = [];
+let videoFilter = 'all';
+let editingVideoId = null;
+const videoUrls = new Map();
+function videoUrl(v) {
+  if (!videoUrls.has(v.id)) videoUrls.set(v.id, URL.createObjectURL(v.blob));
+  return videoUrls.get(v.id);
+}
+function dropVideoUrl(id) {
+  if (videoUrls.has(id)) { URL.revokeObjectURL(videoUrls.get(id)); videoUrls.delete(id); }
+}
+function formatBytes(n) {
+  if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
+}
+function formatDuration(sec) {
+  if (!sec || !isFinite(sec)) return '';
+  const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+  return m + ':' + String(s).padStart(2, '0');
+}
+function readVideoDuration(url) {
+  return new Promise(resolve => {
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    v.onloadedmetadata = () => resolve(v.duration);
+    v.onerror = () => resolve(0);
+    v.src = url;
+  });
+}
+async function loadVideos() {
+  try { VIDEOS = await VideoStore.all(); }
+  catch (e) { console.warn('Video storage unavailable.', e); VIDEOS = []; }
+  renderVideos();
+}
+
+function initVideoModal(root) {
+  const form = root.querySelector('#videoForm');
+  const fileInput = form.querySelector('input[type=file]');
+  const preview = root.querySelector('#videoPreview');
+  const drop = root.querySelector('#videoDrop');
+  const dropLabel = root.querySelector('#videoDropLabel');
+  let file = null, previewUrl = null, submitStatus = 'posted';
+  const editing = editingVideoId ? VIDEOS.find(v => v.id === editingVideoId) : null;
+  editingVideoId = null;
+
+  function setFile(f) {
+    if (!f) return;
+    if (!f.type.startsWith('video/')) { toast('That file is not a video.', 'danger'); return; }
+    if (f.size > VIDEO_MAX_BYTES) { toast('Video is larger than 500 MB.', 'danger'); return; }
+    file = f;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(f);
+    preview.src = previewUrl;
+    preview.classList.remove('hidden');
+    dropLabel.textContent = f.name + ' · ' + formatBytes(f.size);
+    if (!form.title.value) form.title.value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 100);
+  }
+
+  if (editing) {
+    root.querySelector('#videoModalTitle').textContent = 'Edit Video Post';
+    form.title.value = editing.title;
+    form.caption.value = editing.caption || '';
+    form.category.value = editing.category || 'Workout';
+    form.tags.value = (editing.tags || []).join(', ');
+    preview.src = videoUrl(editing);
+    preview.classList.remove('hidden');
+    dropLabel.textContent = 'Replace video (optional)';
+  }
+
+  fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('border-volt-400'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('border-volt-400'); }));
+  drop.addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+  form.querySelectorAll('[data-video-status]').forEach(b => b.addEventListener('click', () => { submitStatus = b.dataset.videoStatus; }));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!file && !editing) { toast('Pick a video first.', 'danger'); return; }
+    const buttons = form.querySelectorAll('button[type=submit]');
+    buttons.forEach(b => b.disabled = true);
+    const now = new Date().toISOString();
+    const video = {
+      ...(editing || { id: uid(), createdAt: now }),
+      title: form.title.value.trim(),
+      caption: form.caption.value.trim(),
+      category: form.category.value,
+      tags: form.tags.value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean),
+      status: submitStatus,
+      updatedAt: now
+    };
+    if (submitStatus === 'posted' && !video.postedAt) video.postedAt = now;
+    if (submitStatus === 'draft') delete video.postedAt;
+    if (file) {
+      video.blob = file;
+      video.fileName = file.name;
+      video.mimeType = file.type;
+      video.size = file.size;
+      video.duration = await readVideoDuration(previewUrl);
+      dropVideoUrl(video.id);
+    }
+    try {
+      await VideoStore.put(video);
+    } catch (err) {
+      buttons.forEach(b => b.disabled = false);
+      toast('Could not save — device storage may be full.', 'danger');
+      return;
+    }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    VIDEOS = VIDEOS.filter(v => v.id !== video.id).concat(video);
+    closeModal();
+    toast(submitStatus === 'posted' ? 'Video posted.' : 'Draft saved.');
+    renderVideos();
+  });
+}
+
+function renderVideos() {
+  const list = document.getElementById('videosList');
+  if (!list) return;
+  document.querySelectorAll('.video-filter').forEach(b => {
+    const active = b.dataset.videoFilter === videoFilter;
+    b.classList.toggle('bg-volt-400', active);
+    b.classList.toggle('text-ink-950', active);
+    b.classList.toggle('text-ink-300', !active);
+  });
+  const shown = VIDEOS
+    .filter(v => videoFilter === 'all' || v.status === videoFilter)
+    .sort((a, b) => (b.postedAt || b.updatedAt).localeCompare(a.postedAt || a.updatedAt));
+  if (!shown.length) {
+    const msg = videoFilter === 'draft' ? 'No drafts' : videoFilter === 'posted' ? 'Nothing posted yet' : 'No videos yet';
+    list.innerHTML = `<div class="sm:col-span-2 lg:col-span-3">${emptyState(ICONS.video, msg, 'Tap “New Post” to pick a clip, write a caption, and post it.')}</div>`;
+    return;
+  }
+  const canShare = !!(navigator.canShare);
+  list.innerHTML = shown.map(v => {
+    const when = new Date(v.postedAt || v.updatedAt);
+    const isDraft = v.status === 'draft';
+    return `<article class="card rounded-2xl shadow-card overflow-hidden animate-slideUp flex flex-col">
+      <div class="relative bg-black">
+        <video src="${videoUrl(v)}" class="w-full aspect-video object-contain bg-black" controls playsinline preload="metadata"></video>
+        <span class="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-1 ${isDraft ? 'bg-ink-800/90 text-ink-200' : 'bg-volt-400 text-ink-950'}">${isDraft ? 'Draft' : 'Posted'}</span>
+        ${v.duration ? `<span class="absolute top-2 right-2 text-[10px] font-semibold rounded-full px-2 py-1 bg-black/70 text-ink-100">${formatDuration(v.duration)}</span>` : ''}
+      </div>
+      <div class="p-4 flex-1 flex flex-col gap-2">
+        <div>
+          <p class="font-semibold text-sm leading-snug">${esc(v.title)}</p>
+          <p class="text-xs text-ink-500 mt-0.5">${esc(v.category)} · ${isDraft ? 'Edited' : 'Posted'} ${when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · ${formatBytes(v.size || 0)}</p>
+        </div>
+        ${v.caption ? `<p class="text-sm text-ink-300 whitespace-pre-line">${esc(v.caption)}</p>` : ''}
+        ${v.tags && v.tags.length ? `<div class="flex flex-wrap gap-1.5">${v.tags.map(t => `<span class="text-xs bg-ink-800 text-volt-300 rounded-md px-2 py-0.5">#${esc(t)}</span>`).join('')}</div>` : ''}
+        <div class="mt-auto pt-2 flex flex-wrap gap-1.5 border-t border-ink-800/70">
+          ${isDraft ? `<button class="btn btn-primary text-xs font-semibold px-3 py-1.5 rounded-lg" data-publish-video="${v.id}">Post now</button>` : ''}
+          <button class="btn btn-ghost text-xs font-medium px-3 py-1.5 rounded-lg" data-edit-video="${v.id}">Edit</button>
+          ${canShare ? `<button class="btn btn-ghost text-xs font-medium px-3 py-1.5 rounded-lg" data-share-video="${v.id}">Share</button>` : ''}
+          <button class="btn btn-ghost text-xs font-medium px-3 py-1.5 rounded-lg" data-download-video="${v.id}">Download</button>
+          <button class="btn btn-danger text-xs font-medium px-3 py-1.5 rounded-lg ml-auto flex items-center gap-1" aria-label="Delete video" data-delete-video="${v.id}">${ICONS.trash}</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+document.getElementById('videoFilters').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-video-filter]');
+  if (b) { videoFilter = b.dataset.videoFilter; renderVideos(); }
+});
+document.getElementById('videosList').addEventListener('click', async (e) => {
+  const find = (attr) => { const el = e.target.closest(`[${attr}]`); return el && VIDEOS.find(v => v.id === el.getAttribute(attr)); };
+  let v;
+  if ((v = find('data-publish-video'))) {
+    const updated = { ...v, status: 'posted', postedAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    try { await VideoStore.put(updated); } catch { toast('Could not update video.', 'danger'); return; }
+    VIDEOS = VIDEOS.map(x => x.id === v.id ? updated : x);
+    toast('Video posted.'); renderVideos();
+  } else if ((v = find('data-edit-video'))) {
+    editingVideoId = v.id; openModal('videoModal');
+  } else if ((v = find('data-share-video'))) {
+    const f = new File([v.blob], v.fileName || (v.title + '.mp4'), { type: v.mimeType || v.blob.type });
+    const text = [v.caption, (v.tags || []).map(t => '#' + t).join(' ')].filter(Boolean).join('\n\n');
+    const payload = { files: [f], title: v.title, text };
+    if (!navigator.canShare(payload)) { toast('This browser can’t share video files — use Download.', 'danger'); return; }
+    try { await navigator.share(payload); } catch (err) { if (err.name !== 'AbortError') toast('Share failed.', 'danger'); }
+  } else if ((v = find('data-download-video'))) {
+    const a = document.createElement('a');
+    a.href = videoUrl(v); a.download = v.fileName || (v.title + '.mp4');
+    document.body.appendChild(a); a.click(); a.remove();
+  } else if ((v = find('data-delete-video'))) {
+    if (!confirm('Delete this video? This cannot be undone.')) return;
+    try { await VideoStore.remove(v.id); } catch { toast('Could not delete video.', 'danger'); return; }
+    dropVideoUrl(v.id);
+    VIDEOS = VIDEOS.filter(x => x.id !== v.id);
+    toast('Video deleted.', 'danger'); renderVideos();
+  }
+});
+
 /* ============================================================
    INIT
    ============================================================ */
@@ -1908,9 +2218,11 @@ function renderAll() {
   renderWorkouts();
   renderProgress();
   renderMeals();
+  renderVideos();
 }
 
 initAuth();
+loadVideos();
 if (DATA.profile.account && localStorage.getItem(SESSION_KEY) === '1') {
   showAppShell();
 } else {
